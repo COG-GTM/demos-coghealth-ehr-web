@@ -20,6 +20,7 @@ import {
 import { useState, useEffect, useCallback } from 'react';
 import PatientSearchPage from './pages/PatientSearchPage';
 import PatientChartPage from './pages/PatientChartPage';
+import NewPatientPage from './pages/NewPatientPage';
 import DashboardPage from './pages/DashboardPage';
 import ProviderDirectoryPage from './pages/ProviderDirectoryPage';
 import SchedulePage from './pages/SchedulePage';
@@ -293,6 +294,7 @@ function App() {
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/patients" element={<PatientSearchPage />} />
+            <Route path="/patients/new" element={<NewPatientPage />} />
             <Route path="/patients/:id" element={<PatientChartPage />} />
             <Route path="/directory" element={<ProviderDirectoryPage />} />
             <Route path="/schedule" element={<SchedulePage />} />

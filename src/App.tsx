@@ -289,8 +289,8 @@ function App() {
   }), []);
 
   const performLogout = (reason: 'manual' | 'timeout' = 'manual') => {
-    logLogout(reason);
     authService.logout();
+    logLogout(reason);
     window.location.reload();
   };
 

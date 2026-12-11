@@ -28,7 +28,7 @@ import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import LabResultsPage from './pages/LabResultsPage';
 import VitalsPage from './pages/VitalsPage';
-import { AlertDialog, ConfirmDialog } from './components/ui/Modal';
+import { ConfirmDialog } from './components/ui/Modal';
 import { logLogout } from './services/auditService';
 import { authService } from './services/authService';
 import { authSession } from './services/api';
@@ -275,6 +275,8 @@ function App() {
   const handleSessionExpired = useCallback(() => {
     authService.logout();
     setShowSessionExpired(true);
+    setIsAuthenticated(false);
+    logLogout('timeout');
   }, []);
 
   const handleLogout = useCallback(() => {
@@ -288,14 +290,25 @@ function App() {
     setIsAuthenticated(false);
   }), []);
 
-  const performLogout = (reason: 'manual' | 'timeout' = 'manual') => {
+  const performLogout = () => {
     authService.logout();
-    logLogout(reason);
-    window.location.reload();
+    try {
+      logLogout('manual');
+    } finally {
+      window.location.reload();
+    }
   };
 
   if (!isAuthenticated) {
-    return <LoginPage onLogin={() => setIsAuthenticated(true)} />;
+    return (
+      <LoginPage
+        notice={showSessionExpired ? 'Your session expired due to inactivity. Please sign in again.' : undefined}
+        onLogin={() => {
+          setShowSessionExpired(false);
+          setIsAuthenticated(true);
+        }}
+      />
+    );
   }
 
   return (
@@ -354,20 +367,11 @@ function App() {
           type="warning"
         />
 
-        {/* Session Expired Dialog */}
-        <AlertDialog
-          isOpen={showSessionExpired}
-          onClose={() => performLogout('timeout')}
-          title="Session Expired"
-          message="Your session has expired due to inactivity. You will be logged out for security purposes. Please log in again to continue."
-          type="warning"
-        />
-
         {/* Logout Confirmation */}
         <ConfirmDialog
           isOpen={showLogoutConfirm}
           onClose={() => setShowLogoutConfirm(false)}
-          onConfirm={() => performLogout('manual')}
+          onConfirm={() => performLogout()}
           title="Confirm Logout"
           message="Are you sure you want to log out? Any unsaved changes will be lost."
           confirmText="Logout"

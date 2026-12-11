@@ -3,10 +3,11 @@ import { Lock, Shield } from 'lucide-react';
 import { authService } from '../services/authService';
 
 interface LoginPageProps {
+  notice?: string;
   onLogin: () => void;
 }
 
-export default function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage({ notice, onLogin }: LoginPageProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +37,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           <h1 id="login-title" className="text-[12px] font-bold">CogHealth EHR — Sign In</h1>
         </div>
         <div className="p-3 space-y-2">
+          {notice && <p role="status" className="text-[11px] text-gray-700">{notice}</p>}
           <div>
             <label htmlFor="login-username" className="ehr-label block mb-1">Username</label>
             <input

@@ -30,6 +30,9 @@ import LabResultsPage from './pages/LabResultsPage';
 import VitalsPage from './pages/VitalsPage';
 import { AlertDialog, ConfirmDialog } from './components/ui/Modal';
 import { logLogout } from './services/auditService';
+import { authService } from './services/authService';
+import { authSession } from './services/api';
+import LoginPage from './pages/LoginPage';
 
 const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
 const SESSION_WARNING_MS = 2 * 60 * 1000;
@@ -260,6 +263,7 @@ function Navigation({ onSessionWarning, onSessionExpired, onLogout }: Navigation
 }
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(authService.isAuthenticated);
   const [showSessionWarning, setShowSessionWarning] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showSessionExpired, setShowSessionExpired] = useState(false);
@@ -276,10 +280,17 @@ function App() {
     setShowLogoutConfirm(true);
   }, []);
 
+  useEffect(() => authSession.onUnauthorized(() => setIsAuthenticated(false)), []);
+
   const performLogout = (reason: 'manual' | 'timeout' = 'manual') => {
     logLogout(reason);
+    authService.logout();
     window.location.reload();
   };
+
+  if (!isAuthenticated) {
+    return <LoginPage onLogin={() => setIsAuthenticated(true)} />;
+  }
 
   return (
     <BrowserRouter>

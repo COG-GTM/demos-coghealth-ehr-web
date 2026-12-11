@@ -18,7 +18,7 @@ export default function ProviderDirectoryPage() {
       const data = await providerService.search(query);
       setResults(data);
       setSearched(true);
-    } catch (e) {
+    } catch {
       setError('Unable to load provider directory. Please try again.');
       setResults([]);
     } finally {

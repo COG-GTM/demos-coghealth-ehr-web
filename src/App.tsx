@@ -281,7 +281,12 @@ function App() {
     setShowLogoutConfirm(true);
   }, []);
 
-  useEffect(() => authSession.onUnauthorized(() => setIsAuthenticated(false)), []);
+  useEffect(() => authSession.onUnauthorized(() => {
+    setShowSessionWarning(false);
+    setShowSessionExpired(false);
+    setShowLogoutConfirm(false);
+    setIsAuthenticated(false);
+  }), []);
 
   const performLogout = (reason: 'manual' | 'timeout' = 'manual') => {
     logLogout(reason);

@@ -39,7 +39,7 @@ Based on 45 CFR Part 160 and Part 164 (HIPAA Security Rule).
 
 | Requirement | Status | Implementation |
 |-------------|--------|----------------|
-| User Authentication | ⚠️ Demo | Demo shows logged-in state |
+| User Authentication | ⚠️ Partial | Sign-in page; API client sends a bearer JWT on every request and returns to sign-in on 401. Server-side enforcement pending in the API. |
 | Multi-Factor Auth | 🔲 TODO | Would require MFA in production |
 | Password Requirements | 🔲 TODO | Password policy enforcement |
 

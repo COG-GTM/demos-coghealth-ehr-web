@@ -20,8 +20,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
       await authService.login(username, password);
       setPassword('');
       onLogin();
-    } catch {
-      setError('Invalid username or password.');
+    } catch (err) {
+      const rejected = err instanceof Error && /^API Error: 40[013] /.test(err.message);
+      setError(rejected ? 'Invalid username or password.' : 'Sign-in is unavailable. Please try again later.');
     } finally {
       setSubmitting(false);
     }

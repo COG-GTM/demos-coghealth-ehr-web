@@ -273,6 +273,7 @@ function App() {
   }, []);
 
   const handleSessionExpired = useCallback(() => {
+    authService.logout();
     setShowSessionExpired(true);
   }, []);
 

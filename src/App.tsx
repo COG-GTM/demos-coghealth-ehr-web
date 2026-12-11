@@ -28,8 +28,11 @@ import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import LabResultsPage from './pages/LabResultsPage';
 import VitalsPage from './pages/VitalsPage';
-import { AlertDialog, ConfirmDialog } from './components/ui/Modal';
+import { ConfirmDialog } from './components/ui/Modal';
 import { logLogout } from './services/auditService';
+import { authService } from './services/authService';
+import { authSession } from './services/api';
+import LoginPage from './pages/LoginPage';
 
 const SESSION_TIMEOUT_MS = 15 * 60 * 1000;
 const SESSION_WARNING_MS = 2 * 60 * 1000;
@@ -260,6 +263,7 @@ function Navigation({ onSessionWarning, onSessionExpired, onLogout }: Navigation
 }
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(authService.isAuthenticated);
   const [showSessionWarning, setShowSessionWarning] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showSessionExpired, setShowSessionExpired] = useState(false);
@@ -269,17 +273,46 @@ function App() {
   }, []);
 
   const handleSessionExpired = useCallback(() => {
+    if (!authService.isAuthenticated()) return;
+    authService.logout();
+    setShowSessionWarning(false);
+    setShowLogoutConfirm(false);
     setShowSessionExpired(true);
+    setIsAuthenticated(false);
+    logLogout('timeout');
   }, []);
 
   const handleLogout = useCallback(() => {
     setShowLogoutConfirm(true);
   }, []);
 
-  const performLogout = (reason: 'manual' | 'timeout' = 'manual') => {
-    logLogout(reason);
-    window.location.reload();
+  useEffect(() => authSession.onUnauthorized(() => {
+    setShowSessionWarning(false);
+    setShowSessionExpired(false);
+    setShowLogoutConfirm(false);
+    setIsAuthenticated(false);
+  }), []);
+
+  const performLogout = () => {
+    authService.logout();
+    try {
+      logLogout('manual');
+    } finally {
+      window.location.reload();
+    }
   };
+
+  if (!isAuthenticated) {
+    return (
+      <LoginPage
+        notice={showSessionExpired ? 'Your session expired due to inactivity. Please sign in again.' : undefined}
+        onLogin={() => {
+          setShowSessionExpired(false);
+          setIsAuthenticated(true);
+        }}
+      />
+    );
+  }
 
   return (
     <BrowserRouter>
@@ -337,20 +370,11 @@ function App() {
           type="warning"
         />
 
-        {/* Session Expired Dialog */}
-        <AlertDialog
-          isOpen={showSessionExpired}
-          onClose={() => performLogout('timeout')}
-          title="Session Expired"
-          message="Your session has expired due to inactivity. You will be logged out for security purposes. Please log in again to continue."
-          type="warning"
-        />
-
         {/* Logout Confirmation */}
         <ConfirmDialog
           isOpen={showLogoutConfirm}
           onClose={() => setShowLogoutConfirm(false)}
-          onConfirm={() => performLogout('manual')}
+          onConfirm={() => performLogout()}
           title="Confirm Logout"
           message="Are you sure you want to log out? Any unsaved changes will be lost."
           confirmText="Logout"

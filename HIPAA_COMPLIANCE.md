@@ -39,7 +39,7 @@ Based on 45 CFR Part 160 and Part 164 (HIPAA Security Rule).
 
 | Requirement | Status | Implementation |
 |-------------|--------|----------------|
-| User Authentication | ⚠️ Demo | Demo shows logged-in state |
+| User Authentication | ⚠️ Partial | Sign-in page; API client sends a bearer JWT on every request and returns to sign-in on 401. Server-side enforcement pending in the API. |
 | Multi-Factor Auth | 🔲 TODO | Would require MFA in production |
 | Password Requirements | 🔲 TODO | Password policy enforcement |
 
@@ -132,7 +132,7 @@ Based on 45 CFR Part 160 and Part 164 (HIPAA Security Rule).
 4. **Logout & Access Control**
    - [x] Logout confirmation dialog
    - [x] Audit logging on logout
-   - [x] Session expired dialog
+   - [x] Session expired notice on the sign-in page
 
 5. **Data Display**
    - [x] Patient identifiers (MRN, DOB) shown
@@ -158,7 +158,7 @@ Based on 45 CFR Part 160 and Part 164 (HIPAA Security Rule).
    - [ ] Copy/paste restrictions for PHI
 
 4. **Authentication Improvements**
-   - [ ] Login screen with credentials
+   - [x] Login screen with credentials
    - [ ] Password complexity requirements
    - [ ] Account lockout after failures
    - [ ] MFA support

@@ -1,4 +1,5 @@
 import { authSession, request } from './api';
+import { AUDIT_SESSION_KEY } from './auditService';
 
 interface LoginResponse {
   token: string;
@@ -15,6 +16,7 @@ export const authService = {
     if (!token) {
       throw new Error('Login response did not include a token');
     }
+    sessionStorage.removeItem(AUDIT_SESSION_KEY);
     authSession.setToken(token);
   },
 

@@ -1,4 +1,4 @@
-import { api, authSession, UnauthorizedError } from '../src/services/api';
+import { api, authSession, request, UnauthorizedError } from '../src/services/api';
 import { authService } from '../src/services/authService';
 
 class MemoryStorage {
@@ -44,11 +44,11 @@ describe('API client authentication', () => {
     }
   });
 
-  it('does not let caller headers drop the Authorization header', async () => {
+  it('does not let caller headers replace the Authorization header', async () => {
     authSession.setToken('test-token');
     const fetchMock = mockFetch(200);
 
-    await api.get('/v1/patients/1');
+    await request('/v1/patients/1', { headers: { Authorization: 'Bearer forged', 'Content-Type': 'text/plain' } });
 
     expect(sentHeaders(fetchMock).get('Content-Type')).toBe('application/json');
     expect(sentHeaders(fetchMock).get('Authorization')).toBe('Bearer test-token');
@@ -97,10 +97,12 @@ describe('API client authentication', () => {
   it('logs in without a token and stores the returned token', async () => {
     const fetchMock = mockFetch(200, { token: 'new-token', type: 'Bearer' });
 
+    sessionStorage.setItem('coghealth_session_id', 'previous-audit-session');
     await authService.login('clinician', 'pw');
 
     expect(fetchMock.mock.calls[0][0]).toBe('http://api.test/api/api/auth/login');
     expect(sentHeaders(fetchMock).get('Authorization')).toBeNull();
     expect(authSession.getToken()).toBe('new-token');
+    expect(sessionStorage.getItem('coghealth_session_id')).toBeNull();
   });
 });

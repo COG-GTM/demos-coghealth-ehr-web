@@ -274,6 +274,8 @@ function App() {
 
   const handleSessionExpired = useCallback(() => {
     authService.logout();
+    setShowSessionWarning(false);
+    setShowLogoutConfirm(false);
     setShowSessionExpired(true);
     setIsAuthenticated(false);
     logLogout('timeout');

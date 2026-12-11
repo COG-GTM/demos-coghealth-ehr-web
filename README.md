@@ -15,7 +15,7 @@ npm run dev
 
 Runs at http://localhost:5173. Requires the [API](https://github.com/COG-GTM/demos-coghealth-ehr-api) to be running first (see its README for Neon DB setup).
 
-The app opens on a sign-in page and calls the API with the returned JWT (`POST /api/auth/login`). Sign in with an account from the API's `users` table, and start the API with a `JWT_SECRET` of at least 64 bytes (required for HS512 signing).
+The app opens on a sign-in page and calls the API with the returned JWT (`POST ${VITE_API_URL}/api/auth/login`; with the default URL that is `http://localhost:8080/api/api/auth/login`, the API's `/api` context path plus its `/api/auth` controller). Sign in with an account from the API's `users` table, and start the API with a `JWT_SECRET` of at least 64 bytes (required for HS512 signing).
 
 ## Tech Stack
 

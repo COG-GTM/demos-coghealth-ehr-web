@@ -132,7 +132,7 @@ Based on 45 CFR Part 160 and Part 164 (HIPAA Security Rule).
 4. **Logout & Access Control**
    - [x] Logout confirmation dialog
    - [x] Audit logging on logout
-   - [x] Session expired dialog
+   - [x] Session expired notice on the sign-in page
 
 5. **Data Display**
    - [x] Patient identifiers (MRN, DOB) shown

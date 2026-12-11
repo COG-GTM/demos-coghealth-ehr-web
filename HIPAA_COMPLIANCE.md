@@ -158,7 +158,7 @@ Based on 45 CFR Part 160 and Part 164 (HIPAA Security Rule).
    - [ ] Copy/paste restrictions for PHI
 
 4. **Authentication Improvements**
-   - [ ] Login screen with credentials
+   - [x] Login screen with credentials
    - [ ] Password complexity requirements
    - [ ] Account lockout after failures
    - [ ] MFA support

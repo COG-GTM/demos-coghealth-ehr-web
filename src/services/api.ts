@@ -24,9 +24,11 @@ export const authSession = {
   },
 };
 
-function handleUnauthorized(message?: string): never {
-  authSession.clear();
-  unauthorizedListeners.forEach((listener) => listener());
+function handleUnauthorized(rejectedToken: string | null, message?: string): never {
+  if (authSession.getToken() === rejectedToken) {
+    authSession.clear();
+    unauthorizedListeners.forEach((listener) => listener());
+  }
   throw new UnauthorizedError(message);
 }
 
@@ -56,10 +58,10 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
   const headers = new Headers(fetchOptions.headers);
   headers.set('Content-Type', 'application/json');
 
+  const token = authenticated ? authSession.getToken() : null;
   if (authenticated) {
-    const token = authSession.getToken();
     if (!token) {
-      handleUnauthorized();
+      handleUnauthorized(token);
     }
     headers.set('Authorization', `Bearer ${token}`);
   }
@@ -70,7 +72,7 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
   });
 
   if (authenticated && response.status === 401) {
-    handleUnauthorized(`API Error: ${response.status} ${response.statusText}`);
+    handleUnauthorized(token, `API Error: ${response.status} ${response.statusText}`);
   }
 
   if (!response.ok) {

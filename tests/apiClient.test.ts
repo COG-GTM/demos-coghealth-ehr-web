@@ -77,6 +77,23 @@ describe('API client authentication', () => {
     unsubscribe();
   });
 
+  it('keeps a newer session when a request sent with an older token returns 401', async () => {
+    authSession.setToken('old-token');
+    let resolveFetch: (value: unknown) => void = () => {};
+    global.fetch = jest.fn(() => new Promise((resolve) => { resolveFetch = resolve; })) as unknown as typeof fetch;
+    const listener = jest.fn();
+    const unsubscribe = authSession.onUnauthorized(listener);
+
+    const pending = api.get('/v1/patients/1');
+    authSession.setToken('new-token');
+    resolveFetch({ ok: false, status: 401, statusText: '401', json: async () => ({}) });
+
+    await expect(pending).rejects.toBeInstanceOf(UnauthorizedError);
+    expect(authSession.getToken()).toBe('new-token');
+    expect(listener).not.toHaveBeenCalled();
+    unsubscribe();
+  });
+
   it('logs in without a token and stores the returned token', async () => {
     const fetchMock = mockFetch(200, { token: 'new-token', type: 'Bearer' });
 
